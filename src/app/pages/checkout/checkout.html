@@ -1,0 +1,188 @@
+<section class="space-y-8">
+  @if (confirmedOrder(); as order) {
+    <!-- Confirmation State -->
+    <div class="card-surface mx-auto max-w-lg p-8 sm:p-10 text-center space-y-6">
+      <div class="space-y-2">
+        <p class="eyebrow">Order received · {{ order.orderCode }}</p>
+        <h1 class="text-3xl text-ink">Thank you, {{ order.customerName }}.</h1>
+        <p class="text-sm leading-relaxed text-ink-muted">
+          Your prototype order is confirmed. In the live store, we would contact you on
+          <strong class="font-medium text-ink">{{ order.phone }}</strong> to confirm dispatch details.
+        </p>
+      </div>
+
+      <dl class="rounded-card border border-line bg-surface-alt p-4 text-sm space-y-2 text-left">
+        <div class="flex justify-between">
+          <dt class="text-ink-muted">Payment method</dt>
+          <dd class="font-medium text-ink">{{ order.paymentMethod }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-ink-muted">Total amount</dt>
+          <dd class="font-medium text-ink tabular-nums">₹{{ order.total }}</dd>
+        </div>
+      </dl>
+
+      <a routerLink="/" class="btn-primary">Back to home</a>
+    </div>
+  } @else if (store.cart().length === 0) {
+    <!-- Empty Cart Guard -->
+    <div class="card-surface p-10 text-center space-y-4">
+      <h1 class="text-2xl text-ink">Nothing to check out yet</h1>
+      <p class="text-sm text-ink-muted">Add a flower arrangement to your cart before checking out.</p>
+      <a routerLink="/" class="btn-primary">Browse flowers</a>
+    </div>
+  } @else {
+    <!-- Header -->
+    <div class="border-b border-line pb-5 space-y-2">
+      <a routerLink="/cart" class="text-xs font-medium uppercase tracking-wider text-clay hover:text-ink transition-colors">
+        ← Back to cart
+      </a>
+      <h1 class="text-3xl sm:text-4xl text-ink">Checkout</h1>
+    </div>
+
+    <form
+      [formGroup]="checkoutForm"
+      (ngSubmit)="placeOrder()"
+      novalidate
+      class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+    >
+      <!-- Left: Delivery & Payment -->
+      <div class="lg:col-span-7 space-y-6">
+        @if (!auth.isLoggedIn()) {
+          <div class="rounded-card border border-dashed border-line-strong bg-surface-alt px-4 py-3 text-sm text-ink-muted flex flex-wrap items-center justify-between gap-2">
+            <span>Have an account? Sign in to auto-fill your name and phone.</span>
+            <a
+              routerLink="/login"
+              [queryParams]="{ returnUrl: '/checkout' }"
+              class="font-medium text-clay underline underline-offset-4 hover:text-ink"
+            >
+              Sign in
+            </a>
+          </div>
+        }
+
+        <div class="card-surface p-6 space-y-5">
+          <h2 class="text-2xl text-ink border-b border-line pb-3">Delivery details</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="checkout-name" class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Full name
+              </label>
+              <input
+                id="checkout-name"
+                type="text"
+                formControlName="fullName"
+                placeholder="Priya Sharma"
+                autocomplete="name"
+                class="field-input"
+              />
+              @if (checkoutForm.controls.fullName.touched && checkoutForm.controls.fullName.invalid) {
+                <p class="text-xs text-clay">Enter your full name.</p>
+              }
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="checkout-phone" class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Phone number
+              </label>
+              <input
+                id="checkout-phone"
+                type="tel"
+                formControlName="phone"
+                placeholder="9876543210"
+                autocomplete="tel"
+                class="field-input"
+              />
+              @if (checkoutForm.controls.phone.touched && checkoutForm.controls.phone.invalid) {
+                <p class="text-xs text-clay">Enter a 10-digit phone number.</p>
+              }
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="checkout-address" class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+              Delivery address
+            </label>
+            <textarea
+              id="checkout-address"
+              rows="3"
+              formControlName="address"
+              placeholder="House / Flat no., Street, Landmark, City, Pincode"
+              autocomplete="street-address"
+              class="field-input"
+            ></textarea>
+            @if (checkoutForm.controls.address.touched && checkoutForm.controls.address.invalid) {
+              <p class="text-xs text-clay">Enter your full delivery address.</p>
+            }
+          </div>
+        </div>
+
+        <div class="card-surface p-6 space-y-4">
+          <h2 class="text-2xl text-ink border-b border-line pb-3">Payment method</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            @for (method of paymentMethods; track method) {
+              <button
+                type="button"
+                (click)="selectPayment(method)"
+                [attr.aria-pressed]="paymentMethod() === method"
+                [class]="
+                  paymentMethod() === method
+                    ? 'rounded-btn border border-accent bg-accent px-4 py-3 text-sm font-medium text-accent-ink cursor-pointer transition-colors'
+                    : 'rounded-btn border border-line bg-surface px-4 py-3 text-sm font-medium text-ink hover:border-line-strong cursor-pointer transition-colors'
+                "
+              >
+                {{ method }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Order Review -->
+      <aside class="lg:col-span-5 card-surface p-6 space-y-5 lg:sticky lg:top-24">
+        <h2 class="text-2xl text-ink border-b border-line pb-3">Order review</h2>
+
+        <ul class="divide-y divide-line text-sm">
+          @for (item of store.cart(); track item.flower.id + '::' + item.color) {
+            <li class="py-3 flex justify-between gap-4">
+              <div class="space-y-0.5">
+                <p class="font-medium text-ink">{{ item.flower.name }}</p>
+                <p class="text-xs text-ink-muted">
+                  {{ item.color }} × {{ item.quantity }}
+                </p>
+              </div>
+              <span class="text-ink tabular-nums shrink-0">
+                ₹{{ item.flower.price * item.quantity }}
+              </span>
+            </li>
+          }
+        </ul>
+
+        <dl class="border-t border-line pt-4 space-y-2.5 text-sm">
+          <div class="flex justify-between text-ink-muted">
+            <dt>Items subtotal</dt>
+            <dd class="text-ink tabular-nums">₹{{ store.subtotal() }}</dd>
+          </div>
+          <div class="flex justify-between text-ink-muted">
+            <dt>Delivery charges</dt>
+            <dd class="text-ink tabular-nums">₹{{ store.deliveryCharge }}</dd>
+          </div>
+          <div class="border-t border-line pt-3 flex justify-between text-base font-medium text-ink">
+            <dt>Grand total</dt>
+            <dd class="tabular-nums">₹{{ store.grandTotal() }}</dd>
+          </div>
+        </dl>
+
+        <button type="submit" class="btn-primary w-full">
+          Place order · ₹{{ store.grandTotal() }}
+        </button>
+
+        <p class="text-xs text-center text-ink-muted">
+          Prototype checkout — no real payment is processed.
+        </p>
+      </aside>
+    </form>
+  }
+</section>

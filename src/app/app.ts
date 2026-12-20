@@ -1,12 +1,35 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { StoreService } from './services/store';
+import { AuthService } from './services/auth';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('petal-blooms');
+  readonly store = inject(StoreService);
+  readonly auth = inject(AuthService);
+
+  // Easy-to-edit global shell content
+  readonly announcementText = 'Handmade crochet flowers — made to order across India';
+  readonly currentYear = new Date().getFullYear();
+
+  // Mobile navigation drawer state
+  readonly mobileMenuOpen = signal(false);
+
+  // Display only the first name in the header once signed in
+  readonly firstName = computed(() => {
+    const fullName = this.auth.currentUser()?.fullName?.trim() ?? '';
+    return fullName.split(/\s+/)[0] || '';
+  });
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen.update((open) => !open);
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
+  }
 }

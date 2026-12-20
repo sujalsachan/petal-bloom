@@ -1,0 +1,141 @@
+<section class="space-y-8">
+  <!-- Breadcrumb & Title -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-line pb-5">
+    <div class="space-y-2">
+      <a routerLink="/" class="text-xs font-medium uppercase tracking-wider text-clay hover:text-ink transition-colors">
+        ← All options
+      </a>
+      <h1 class="text-3xl sm:text-4xl text-ink">
+        {{ category()?.name ?? 'Collection' }}
+      </h1>
+      @if (category(); as cat) {
+        <p class="text-sm text-ink-muted">{{ cat.subtitle }}</p>
+      }
+    </div>
+
+    @if (store.cartCount() > 0) {
+      <a routerLink="/cart" class="btn-outline self-start sm:self-auto">
+        View cart ({{ store.cartCount() }}) →
+      </a>
+    }
+  </div>
+
+  <!-- Product Grid -->
+  @if (flowers().length === 0) {
+    <div class="card-surface p-10 text-center space-y-4">
+      <h2 class="text-2xl text-ink">No flowers found here</h2>
+      <p class="text-sm text-ink-muted">This category doesn't have any items yet.</p>
+      <a routerLink="/" class="btn-primary">Back to home</a>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      @for (flower of flowers(); track flower.id) {
+        <article class="card-surface overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] w-full overflow-hidden border-b border-line bg-surface-alt">
+            <img
+              [src]="flower.imageUrl"
+              [alt]="flower.name"
+              class="h-full w-full object-cover"
+            />
+          </div>
+
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-6">
+            <!-- Title, Price & Description -->
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-4">
+                <h2 class="text-2xl text-ink">{{ flower.name }}</h2>
+                <div class="text-right shrink-0">
+                  <p class="text-lg font-medium text-ink tabular-nums">₹{{ flower.price }}</p>
+                  <p class="text-xs text-ink-muted">{{ flower.unitLabel }}</p>
+                </div>
+              </div>
+
+              <p class="text-sm leading-relaxed text-ink-muted">{{ flower.description }}</p>
+
+              @if (flower.minQty > 1) {
+                <p class="inline-block rounded-btn bg-surface-alt border border-line px-2.5 py-1 text-xs text-ink-muted">
+                  Minimum order: {{ flower.minQty }} pieces
+                </p>
+              }
+            </div>
+
+            <!-- Options & Action -->
+            <div class="space-y-5 border-t border-line pt-5">
+              <!-- Colour Selector -->
+              <div class="space-y-2">
+                <span class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                  Colour: <strong class="font-medium text-ink normal-case tracking-normal">{{ selectedColor[flower.id] }}</strong>
+                </span>
+
+                <div class="flex flex-wrap gap-2">
+                  @for (color of flower.colors; track color) {
+                    <button
+                      type="button"
+                      (click)="selectColor(flower.id, color)"
+                      [attr.aria-pressed]="selectedColor[flower.id] === color"
+                      [class]="
+                        selectedColor[flower.id] === color
+                          ? 'rounded-btn border border-accent bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink cursor-pointer transition-colors'
+                          : 'rounded-btn border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-line-strong cursor-pointer transition-colors'
+                      "
+                    >
+                      {{ color }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Quantity Stepper -->
+              <div class="flex items-center justify-between gap-4">
+                <label [for]="'qty-' + flower.id" class="text-xs font-medium uppercase tracking-wider text-ink-muted">
+                  Quantity
+                </label>
+
+                <div class="inline-flex items-center border border-line rounded-input bg-surface overflow-hidden">
+                  <button
+                    type="button"
+                    (click)="stepQty(flower, -1)"
+                    [disabled]="currentQty(flower) <= flower.minQty"
+                    aria-label="Decrease quantity"
+                    class="w-9 h-9 text-base text-ink hover:bg-surface-alt disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    −
+                  </button>
+                  <input
+                    [id]="'qty-' + flower.id"
+                    type="number"
+                    [min]="flower.minQty"
+                    [(ngModel)]="selectedQty[flower.id]"
+                    (blur)="normalizeQty(flower)"
+                    class="w-16 h-9 border-x border-line bg-surface text-center text-sm text-ink focus:outline-none tabular-nums"
+                  />
+                  <button
+                    type="button"
+                    (click)="stepQty(flower, 1)"
+                    aria-label="Increase quantity"
+                    class="w-9 h-9 text-base text-ink hover:bg-surface-alt cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <!-- Add to Cart Button -->
+              <button
+                type="button"
+                (click)="addToCart(flower)"
+                class="btn-primary w-full"
+              >
+                @if (addedMessage[flower.id]) {
+                  Added to cart ✓
+                } @else {
+                  Add to cart · ₹{{ lineTotal(flower) }}
+                }
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

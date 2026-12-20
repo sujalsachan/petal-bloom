@@ -1,0 +1,250 @@
+<section class="mx-auto max-w-4xl py-6 md:py-12">
+  @if (auth.currentUser(); as user) {
+    <!-- Signed-in view -->
+    <div class="card-surface mx-auto max-w-md p-8 text-center space-y-5">
+      <p class="eyebrow">Account</p>
+      <div class="space-y-1">
+        <h1 class="text-2xl text-ink">Signed in as {{ user.fullName }}</h1>
+        <p class="text-sm text-ink-muted">{{ user.email }}</p>
+        <p class="text-sm text-ink-muted">{{ user.phone }}</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <a routerLink="/" class="btn-primary flex-1">Continue shopping</a>
+        <button type="button" (click)="auth.logout()" class="btn-outline flex-1">
+          Sign out
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="card-surface grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+      <!-- Left Editorial Panel -->
+      <aside class="hidden md:flex md:col-span-5 flex-col justify-between bg-surface-alt border-r border-line">
+        <div class="aspect-[4/3] w-full overflow-hidden border-b border-line">
+          <img
+            src="https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&w=900&q=80"
+            alt="Handmade floral arrangement"
+            class="h-full w-full object-cover"
+          />
+        </div>
+
+        <div class="p-7 space-y-3">
+          <p class="eyebrow">Handcrafted Studio</p>
+          <h2 class="text-2xl leading-snug text-ink">
+            {{ mode() === 'login' ? 'Welcome back.' : 'Keep your orders in one place.' }}
+          </h2>
+          <p class="text-sm leading-relaxed text-ink-muted">
+            Sign in to save your delivery details, revisit past bouquets, and check out faster next time.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Right Form Panel -->
+      <div class="md:col-span-7 p-6 sm:p-9 space-y-6">
+        <div class="space-y-1.5">
+          <p class="eyebrow">Member Access</p>
+          <h1 class="text-3xl text-ink">
+            {{ mode() === 'login' ? 'Sign in' : 'Create account' }}
+          </h1>
+          <p class="text-sm text-ink-muted">
+            Prototype simulation — accounts stay locally in your browser.
+          </p>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="flex border-b border-line">
+          <button
+            type="button"
+            (click)="switchMode('login')"
+            [class]="
+              mode() === 'login'
+                ? 'px-4 pb-2.5 text-sm font-medium text-ink border-b-2 border-accent -mb-px cursor-pointer'
+                : 'px-4 pb-2.5 text-sm font-medium text-ink-muted hover:text-ink cursor-pointer'
+            "
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            (click)="switchMode('signup')"
+            [class]="
+              mode() === 'signup'
+                ? 'px-4 pb-2.5 text-sm font-medium text-ink border-b-2 border-accent -mb-px cursor-pointer'
+                : 'px-4 pb-2.5 text-sm font-medium text-ink-muted hover:text-ink cursor-pointer'
+            "
+          >
+            Create account
+          </button>
+        </div>
+
+        <!-- Auth Error Banner -->
+        @if (errorMessage()) {
+          <div class="rounded-card border border-clay bg-clay-soft px-4 py-3 text-sm text-clay">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <!-- LOGIN FORM -->
+        @if (mode() === 'login') {
+          <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()" novalidate class="space-y-4">
+            <div class="space-y-1.5">
+              <label for="login-email" class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Email
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                formControlName="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                class="field-input"
+              />
+              @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+                <p class="text-xs text-clay">Enter a valid email address.</p>
+              }
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="login-password" class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Password
+              </label>
+              <div class="relative">
+                <input
+                  id="login-password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  placeholder="At least 6 characters"
+                  autocomplete="current-password"
+                  class="field-input pr-16"
+                />
+                <button
+                  type="button"
+                  (click)="togglePassword()"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink-muted hover:text-ink cursor-pointer"
+                >
+                  {{ showPassword() ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+              @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+                <p class="text-xs text-clay">Password must be at least 6 characters.</p>
+              }
+            </div>
+
+            <button type="submit" class="btn-primary w-full mt-2">
+              Sign in
+            </button>
+          </form>
+
+          <!-- Demo Helper -->
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-dashed border-line-strong bg-surface-alt px-4 py-3 text-xs text-ink-muted">
+            <div>
+              <span class="font-medium text-ink">Demo:</span>
+              {{ auth.demoCredentials.email }} / {{ auth.demoCredentials.password }}
+            </div>
+            <button
+              type="button"
+              (click)="fillDemoAccount()"
+              class="font-medium text-clay underline underline-offset-4 hover:text-ink cursor-pointer"
+            >
+              Fill details
+            </button>
+          </div>
+        }
+
+        <!-- SIGN UP FORM -->
+        @if (mode() === 'signup') {
+          <form [formGroup]="signupForm" (ngSubmit)="onSignupSubmit()" novalidate class="space-y-4">
+            <div class="space-y-1.5">
+              <label for="signup-name" class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Full name
+              </label>
+              <input
+                id="signup-name"
+                type="text"
+                formControlName="fullName"
+                placeholder="Priya Sharma"
+                autocomplete="name"
+                class="field-input"
+              />
+              @if (signupForm.controls.fullName.touched && signupForm.controls.fullName.invalid) {
+                <p class="text-xs text-clay">Enter your full name.</p>
+              }
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label for="signup-email" class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                  Email
+                </label>
+                <input
+                  id="signup-email"
+                  type="email"
+                  formControlName="email"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  class="field-input"
+                />
+                @if (signupForm.controls.email.touched && signupForm.controls.email.invalid) {
+                  <p class="text-xs text-clay">Enter a valid email.</p>
+                }
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="signup-phone" class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                  Phone number
+                </label>
+                <input
+                  id="signup-phone"
+                  type="tel"
+                  formControlName="phone"
+                  placeholder="9876543210"
+                  autocomplete="tel"
+                  class="field-input"
+                />
+                @if (signupForm.controls.phone.touched && signupForm.controls.phone.invalid) {
+                  <p class="text-xs text-clay">Enter a 10-digit phone number.</p>
+                }
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="signup-password" class="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Password
+              </label>
+              <div class="relative">
+                <input
+                  id="signup-password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  placeholder="At least 6 characters"
+                  autocomplete="new-password"
+                  class="field-input pr-16"
+                />
+                <button
+                  type="button"
+                  (click)="togglePassword()"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink-muted hover:text-ink cursor-pointer"
+                >
+                  {{ showPassword() ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+              @if (signupForm.controls.password.touched && signupForm.controls.password.invalid) {
+                <p class="text-xs text-clay">Password must be at least 6 characters.</p>
+              }
+            </div>
+
+            <button type="submit" class="btn-primary w-full mt-2">
+              Create account
+            </button>
+          </form>
+        }
+
+        <div class="pt-1 text-center">
+          <a routerLink="/" class="text-xs text-ink-muted hover:text-ink underline underline-offset-4">
+            ← Back to store
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+</section>

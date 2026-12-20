@@ -1,1 +1,141 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+/* =========================================================
+   GLOBAL THEME TOKENS
+   Change colors, fonts, or corner roundness here ONLY.
+   Every page using these tokens updates automatically.
+   ========================================================= */
+@theme {
+  /* Palette — raw linen, espresso ink, botanical sage & clay */
+  --color-canvas: #faf7f2;       /* page background */
+  --color-surface: #fffdf9;      /* cards, inputs, panels */
+  --color-surface-alt: #f1ebe1;  /* subtle warm sections & strips */
+  --color-line: #ded6c9;         /* 1px hairline borders */
+  --color-line-strong: #c6bba9;  /* hover/focus borders */
+
+  --color-ink: #241f1b;          /* primary text & headings */
+  --color-ink-muted: #695f56;    /* captions, subtitles, labels */
+
+  --color-accent: #314438;       /* primary buttons & brand mark */
+  --color-accent-hover: #24332a;
+  --color-accent-ink: #fffdf9;   /* text on top of accent */
+
+  --color-clay: #9e4f3f;         /* secondary highlight (tags, alerts, links) */
+  --color-clay-soft: #f5e8e4;
+
+  /* Typography */
+  --font-display: "Lora", Georgia, serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  /* Shape (keep small for an editorial, handcrafted look) */
+  --radius-card: 0.25rem;
+  --radius-btn: 0.1875rem;
+  --radius-input: 0.1875rem;
+}
+
+/* Global base styles */
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Reusable UI primitives controlled from one place */
+@layer components {
+  .eyebrow {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-clay);
+  }
+
+  .card-surface {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-btn);
+    padding: 0.72rem 1.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: transparent;
+    color: var(--color-ink);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-btn);
+    padding: 0.7rem 1.35rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--color-ink);
+    background-color: var(--color-surface-alt);
+  }
+
+  .field-input {
+    width: 100%;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-input);
+    padding: 0.65rem 0.85rem;
+    font-size: 0.9rem;
+    transition: border-color 150ms ease;
+  }
+
+  .field-input::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 0.7;
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+}
