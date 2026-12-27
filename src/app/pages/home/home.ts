@@ -15,10 +15,10 @@ export class Home {
 
   readonly orderSteps = [
     {
-      number: '01',
-      title: 'Pick a category',
-      text: 'Choose from bulk favours, bouquets, keepsake frames, or single stems.',
-    },
+  number: '01',
+  title: 'Pick a category',
+  text: 'Choose from handcrafted bouquets or bulk orders for events and gifting.',
+},
     {
       number: '02',
       title: 'Select colour & quantity',

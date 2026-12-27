@@ -12,7 +12,7 @@ export interface Flower {
   categoryId: string;
   name: string;
   price: number; // Sample price in INR
-  unitLabel: string; // Clarifies per piece / per bouquet / per frame
+  unitLabel: string; // Clarifies per piece / per bouquet
   minQty: number;
   colors: string[];
   description: string;
@@ -29,33 +29,21 @@ export interface CartItem {
   providedIn: 'root',
 })
 export class StoreService {
-  readonly shopName = 'Petal Blooms';
+  readonly shopName = 'PetalsBySiaa';
   readonly deliveryCharge = 70; // Placeholder flat rate in INR
 
   readonly categories: Category[] = [
+    {
+      id: 'bouquets',
+      name: 'Bouquets',
+      subtitle: 'Hand-wrapped everlasting pipecleaner arrangements',
+      imageUrl: 'https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=900&q=80',
+    },
     {
       id: 'bulk-orders',
       name: 'Bulk Orders',
       subtitle: 'Wedding favours, events, and return gifts',
       imageUrl: 'https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&w=900&q=80',
-    },
-    {
-      id: 'bouquets',
-      name: 'Bouquets',
-      subtitle: 'Hand-wrapped everlasting crochet arrangements',
-      imageUrl: 'https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=900&q=80',
-    },
-    {
-      id: 'flower-frames',
-      name: 'Flower Frames',
-      subtitle: 'Framed keepsakes for desks and gifting',
-      imageUrl: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80',
-    },
-    {
-      id: 'single-stems',
-      name: 'Single Stems',
-      subtitle: 'Build your own mix stem by stem',
-      imageUrl: 'https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=900&q=80',
     },
   ];
 
@@ -64,7 +52,7 @@ export class StoreService {
     {
       id: 'f1',
       categoryId: 'bulk-orders',
-      name: 'Crochet Mini Roses',
+      name: 'Pipecleaner Mini Roses',
       price: 120,
       unitLabel: 'per piece',
       minQty: 10,
@@ -104,28 +92,6 @@ export class StoreService {
       colors: ['Crimson Red', 'Soft Pink', 'White'],
       description: 'Full hand-stitched rose bouquet arranged as a lasting birthday or anniversary gift.',
       imageUrl: 'https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=700&q=80',
-    },
-    {
-      id: 'f5',
-      categoryId: 'flower-frames',
-      name: 'Sunshine Bloom Frame',
-      price: 1299,
-      unitLabel: 'per frame',
-      minQty: 1,
-      colors: ['Yellow & White', 'Pink & Cream', 'Lavender'],
-      description: 'Shadow-box floral arrangement ready to display on a shelf or wall.',
-      imageUrl: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=700&q=80',
-    },
-    {
-      id: 'f6',
-      categoryId: 'single-stems',
-      name: 'Single Crochet Lavender',
-      price: 180,
-      unitLabel: 'per stem',
-      minQty: 1,
-      colors: ['Purple', 'Lilac', 'White'],
-      description: 'Tall textured stem ideal for small bud vases or pairing with other flowers.',
-      imageUrl: 'https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=700&q=80',
     },
   ];
 

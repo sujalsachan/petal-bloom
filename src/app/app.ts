@@ -13,7 +13,7 @@ export class App {
   readonly auth = inject(AuthService);
 
   // Easy-to-edit global shell content
-  readonly announcementText = 'Handmade crochet flowers — made to order across India';
+  readonly announcementText = 'Handmade pipecleaner flowers — made to order across India';
   readonly currentYear = new Date().getFullYear();
 
   // Mobile navigation drawer state
